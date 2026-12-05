@@ -1,4 +1,4 @@
-﻿import type { Config } from "@netlify/functions";
+import type { Config } from "@netlify/functions";
 import { createClient } from "@supabase/supabase-js";
 
 const SAMPLE_GAMES = [
@@ -38,7 +38,8 @@ export default async function handler() {
     return new Response("Missing Supabase environment variables", { status: 500 });
   }
 
-  const supabase = createClient(supabaseUrl, serviceRoleKey, {
+  // Use only the project base URL; supabase-js appends /rest/v1 itself.
+  const supabase = createClient(new URL(supabaseUrl).origin, serviceRoleKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
@@ -58,5 +59,5 @@ export default async function handler() {
 }
 
 export const config: Config = {
-  schedule: "@hourly",
+  schedule: "30 0 * * *",
 };

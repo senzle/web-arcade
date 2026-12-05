@@ -6,7 +6,7 @@ type Game = {
   slug: string;
   title: string;
   description?: string | null;
-  thumbnail_url?: string | null;
+  thumb_url?: string | null;
   game_url?: string | null;
 };
 
@@ -40,9 +40,9 @@ async function GamesGrid() {
           rel="noopener noreferrer"
           className="block rounded-lg border border-zinc-800 bg-zinc-900 p-4 hover:border-zinc-600 transition"
         >
-          {game.thumbnail_url && (
+          {game.thumb_url && (
             <img
-              src={game.thumbnail_url}
+              src={game.thumb_url}
               alt={game.title}
               className="w-full h-40 object-cover rounded mb-3"
             />
