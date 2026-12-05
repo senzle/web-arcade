@@ -1,7 +1,0 @@
-﻿[build]
-  command = "npm run build"
-  publish = ".next"
-
-[functions."sync-games"]
-  schedule = "30 0 * * *"
-  
