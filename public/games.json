@@ -1,0 +1,16 @@
+[
+  {
+    "title": "2048 Classic",
+    "slug": "2048-classic",
+    "description": "Tiles merge karke 2048 banayein.",
+    "thumb_url": "https://web-arcade-npnw.netlify.app/thumbs/2048.png",
+    "game_url": "https://play2048.co/"
+  },
+  {
+    "title": "Hextris Arcade",
+    "slug": "hextris-arcade",
+    "description": "Fast color-matching arcade game.",
+    "thumb_url": "https://web-arcade-npnw.netlify.app/thumbs/hextris.png",
+    "game_url": "https://hextris.io/"
+  }
+]
