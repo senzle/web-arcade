@@ -11,6 +11,6 @@
     "slug": "hextris-arcade",
     "description": "Fast color-matching arcade game.",
     "thumb_url": "https://web-arcade-npnw.netlify.app/thumbs/hextris.png",
-    "game_url": "https://hextris.io/"
+    "game_url":"https://hextris.github.io/hextris/"
   }
 ]
