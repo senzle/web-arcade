@@ -2,10 +2,15 @@ export interface Game {
   id?: string | number;
   slug: string;
   title: string;
-  description?: string;
-  category?: string;
-  thumbnail?: string;
-  url?: string;
+  description?: string | null;
+  category?: string | null;
+  thumbnail?: string | null;
+  thumbnail_url?: string | null;
+  game_url?: string | null;
+  url?: string | null;
+  plays?: number | null;
+  featured?: boolean | null;
+  [key: string]: unknown;
 }
 
 export async function getGames(): Promise<Game[]> {
