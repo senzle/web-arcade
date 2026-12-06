@@ -4,8 +4,6 @@ import { getGames, type Game } from "@/lib/games";
 import { getCategoryLabel } from "@/lib/categories";
 import type { Metadata } from "next";
 
-export const dynamic = "force-dynamic";
-
 interface GamePageProps {
   params: Promise<{ slug: string }>;
 }
