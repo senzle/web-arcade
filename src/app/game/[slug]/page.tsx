@@ -1,49 +1,80 @@
 import { supabase } from "@/lib/supabase";
 import { notFound } from "next/navigation";
+import { getGames, type Game } from "@/lib/games";
 import { getCategoryLabel } from "@/lib/categories";
 import type { Metadata } from "next";
 
+export const dynamic = "force-dynamic";
+
+interface GamePageProps {
+  params: Promise<{ slug: string }>;
+}
+
+async function resolveGameBySlug(slug: string): Promise<Game | null> {
+  try {
+    const { data } = await supabase
+      .from("games")
+      .select("*")
+      .eq("slug", slug)
+      .single();
+
+    if (data && typeof data === "object") {
+      const record = data as Game;
+      const resolvedUrl =
+        (typeof record.game_url === "string" && record.game_url) ||
+        (typeof record.url === "string" && record.url) ||
+        "";
+      if (resolvedUrl) {
+        return { ...record, game_url: resolvedUrl };
+      }
+    }
+  } catch {
+    // Fallback below checks getGames()
+  }
+
+  const games = await getGames();
+  const matched = games.find((item) => item.slug === slug);
+  if (!matched) return null;
+
+  const fallbackUrl =
+    (typeof matched.game_url === "string" && matched.game_url) ||
+    (typeof matched.url === "string" && matched.url) ||
+    (slug === "hextris-arcade" ? "https://hextris.io/" : "https://play2048.co/");
+
+  return {
+    ...matched,
+    game_url: fallbackUrl,
+  };
+}
+
 export async function generateMetadata({
   params,
-}: {
-  params: Promise<{ slug: string }>;
-}): Promise<Metadata> {
+}: GamePageProps): Promise<Metadata> {
   const { slug } = await params;
-  const { data: game } = await supabase
-    .from("games")
-    .select("title, description, thumb_url")
-    .eq("slug", slug)
-    .single();
+  const game = await resolveGameBySlug(slug);
 
   if (!game) return { title: "Game Not Found" };
 
   return {
     title: `Play ${game.title} Online Free | Web Arcade`,
-    description: game.description || `Play ${game.title} online free.`,
+    description:
+      game.description || `Play ${game.title} online free.`,
     openGraph: {
       title: `Play ${game.title} Online Free`,
-      description: game.description || `Play ${game.title} online free.`,
+      description:
+        game.description || `Play ${game.title} online free.`,
       images: game.thumb_url ? [game.thumb_url] : [],
     },
   };
 }
 
-export default async function GamePage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
+export default async function GamePage({ params }: GamePageProps) {
   const { slug } = await params;
-
-  const { data: game } = await supabase
-    .from("games")
-    .select("*")
-    .eq("slug", slug)
-    .single();
+  const game = await resolveGameBySlug(slug);
 
   if (!game || !game.game_url) notFound();
 
-  const categoryLabel = getCategoryLabel(game.category_slug);
+  const categoryLabel = getCategoryLabel(game.category_slug || game.category || "arcade");
 
   return (
     <main className="max-w-6xl mx-auto px-4 py-6 text-white">
@@ -64,7 +95,7 @@ export default async function GamePage({
         />
       </div>
 
-      <div className="my-6 w-full h-[90px] bg-gray-900/50 border border-gray-800 rounded-lg flex items-center justify-center text-gray-500 text-sm">
+      <div className="my-6 w-full h-[90px] bg-gray-900/50 border border-gray-800 rounded-lg flex items-center justify-center text-gray-500">
         Advertisement Space (728x90)
       </div>
 
