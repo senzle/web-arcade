@@ -37,7 +37,7 @@ async function resolveGameBySlug(slug: string): Promise<Game | null> {
   const fallbackUrl =
     (typeof matched.game_url === "string" && matched.game_url) ||
     (typeof matched.url === "string" && matched.url) ||
-    (slug === "hextris-arcade" ? "https://hextris.io/" : "https://play2048.co/");
+   (slug === "hextris-arcade" ? "https://hextris.github.io/hextris/" : "https://play2048.co/");
 
   return {
     ...matched,
