@@ -1,5 +1,6 @@
 import { supabase } from "@/lib/supabase";
 import { notFound } from "next/navigation";
+import { getCategoryLabel } from "@/lib/categories";
 import type { Metadata } from "next";
 
 export async function generateMetadata({
@@ -42,8 +43,7 @@ export default async function GamePage({
 
   if (!game || !game.game_url) notFound();
 
-  const categoryLabel =
-    Array.isArray(game.tags) && game.tags.length > 0 ? game.tags[0] : "Arcade";
+  const categoryLabel = getCategoryLabel(game.category_slug);
 
   return (
     <main className="max-w-6xl mx-auto px-4 py-6 text-white">
