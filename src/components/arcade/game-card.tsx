@@ -41,7 +41,7 @@ export function GameCard({ game }: GameCardProps) {
 
         <div className="flex flex-1 flex-col gap-2 p-4">
           <span className="w-fit rounded-full border border-border px-2 py-0.5 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-            {getCategoryLabel(game.category_slug)}
+            {getCategoryLabel(game.category_slug)}{getCategoryLabel(game.category_slug ?? "")}
           </span>
           <h2 className="text-base font-semibold text-foreground">
             {game.title}
