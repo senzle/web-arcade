@@ -4,6 +4,7 @@ export interface Game {
   title: string;
   description?: string | null;
   category?: string | null;
+  category_slug?: string | null;
   thumb_url?: string | null;
   thumbnail?: string | null;
   thumbnail_url?: string | null;
