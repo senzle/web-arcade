@@ -1,28 +1,28 @@
-import { cacheLife, cacheTag } from "next/cache";
-import { supabase } from "@/lib/supabase";
-
-export type Game = {
-  id: string;
+export interface Game {
+  id?: string | number;
   slug: string;
   title: string;
-  description: string | null;
-  category_slug: string;
-  thumb_url: string | null;
-};
+  description?: string;
+  category?: string;
+  thumbnail?: string;
+  url?: string;
+}
 
 export async function getGames(): Promise<Game[]> {
-  "use cache";
-  cacheLife("hours");
-  cacheTag("games");
+  try {
+    const feedUrl = process.env.GAME_FEED_URL;
+    if (!feedUrl || !feedUrl.startsWith("http")) {
+      return [];
+    }
 
-  const { data, error } = await supabase
-    .from("games")
-    .select("id, slug, title, description, category_slug, thumb_url")
-    .order("created_at", { ascending: true });
+    const res = await fetch(feedUrl, { cache: "no-store" });
+    if (!res.ok) {
+      return [];
+    }
 
-  if (error) {
-    throw new Error(`Failed to load games: ${error.message}`);
+    const data = await res.json();
+    return Array.isArray(data) ? (data as Game[]) : [];
+  } catch {
+    return [];
   }
-
-  return (data ?? []) as Game[];
 }
