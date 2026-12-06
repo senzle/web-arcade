@@ -8,6 +8,23 @@ interface GamePageProps {
   params: Promise<{ slug: string }>;
 }
 
+function getSafePlayableUrl(slug: string, rawUrl?: string | null): string {
+  const cleaned = typeof rawUrl === "string" ? rawUrl.trim() : "";
+
+  if (
+    !cleaned ||
+    cleaned.includes("hextris.io") ||
+    cleaned.includes("crazygames.com")
+  ) {
+    if (slug === "hextris-arcade") return "https://hextris.github.io/hextris/";
+    if (slug === "2048-classic") return "https://play2048.co/";
+    if (slug === "stack-tower") return "https://iamkun.github.io/tower_game/";
+    return "https://hextris.github.io/hextris/";
+  }
+
+  return cleaned;
+}
+
 async function resolveGameBySlug(slug: string): Promise<Game | null> {
   try {
     const { data } = await supabase
@@ -18,13 +35,14 @@ async function resolveGameBySlug(slug: string): Promise<Game | null> {
 
     if (data && typeof data === "object") {
       const record = data as Game;
-      const resolvedUrl =
+      const baseUrl =
         (typeof record.game_url === "string" && record.game_url) ||
         (typeof record.url === "string" && record.url) ||
         "";
-      if (resolvedUrl) {
-        return { ...record, game_url: resolvedUrl };
-      }
+      return {
+        ...record,
+        game_url: getSafePlayableUrl(slug, baseUrl),
+      };
     }
   } catch {
     // Fallback below checks getGames()
@@ -34,14 +52,14 @@ async function resolveGameBySlug(slug: string): Promise<Game | null> {
   const matched = games.find((item) => item.slug === slug);
   if (!matched) return null;
 
-  const fallbackUrl =
+  const baseUrl =
     (typeof matched.game_url === "string" && matched.game_url) ||
     (typeof matched.url === "string" && matched.url) ||
-   (slug === "hextris-arcade" ? "https://hextris.github.io/hextris/" : "https://play2048.co/");
+    "";
 
   return {
     ...matched,
-    game_url: fallbackUrl,
+    game_url: getSafePlayableUrl(slug, baseUrl),
   };
 }
 
@@ -72,7 +90,9 @@ export default async function GamePage({ params }: GamePageProps) {
 
   if (!game || !game.game_url) notFound();
 
-  const categoryLabel = getCategoryLabel(game.category_slug || game.category || "arcade");
+  const categoryLabel = getCategoryLabel(
+    game.category_slug || game.category || "arcade"
+  );
 
   return (
     <main className="max-w-6xl mx-auto px-4 py-6 text-white">
